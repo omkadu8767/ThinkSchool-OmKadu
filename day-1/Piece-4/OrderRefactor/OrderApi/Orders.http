@@ -1,0 +1,38 @@
+@baseUrl = http://localhost:5158
+
+### Create an order
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "productId": 1,
+  "quantity": 1,
+  "unitPrice": 79.99,
+  "discountCode": "SAVE10",
+  "shippingAddress": "123 Main Street, OR"
+}
+
+### Invalid quantity
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "productId": 1,
+  "quantity": 0,
+  "unitPrice": 79.99,
+  "shippingAddress": "123 Main Street, OR"
+}
+
+### Missing customer
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": 999,
+  "productId": 1,
+  "quantity": 1,
+  "unitPrice": 79.99,
+  "shippingAddress": "123 Main Street, OR"
+}
