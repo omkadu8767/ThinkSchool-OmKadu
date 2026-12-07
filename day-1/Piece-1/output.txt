@@ -1,0 +1,26 @@
+C:\Users\hp>dotnet --version
+10.0.404
+
+C:\Users\hp>node --version
+v24.23.0
+
+C:\Users\hp>git --version
+git version 2.51.0.windows.2
+
+C:\Users\hp>ng version | more
+
+     _                      _                 ____ _     ___
+    / \   _ __   __ _ _   _| | __ _ _ __     / ___| |   |_ _|
+   / Γû│ \ | '_ \ / _` | | | | |/ _` | '__|   | |   | |    | |
+  / ___ \| | | | (_| | |_| | | (_| | |      | |___| |___ | |
+ /_/   \_\_| |_|\__, |\__,_|_|\__,_|_|       \____|_____|___|
+                |___/
+
+
+Angular CLI       : 22.3.0
+Node.js           : 24.23.0
+Package Manager   : npm 11.21.3
+Operating System  : win32 x64
+
+C:\Users\hp>claude --version
+2.1.337 (Claude Code)
