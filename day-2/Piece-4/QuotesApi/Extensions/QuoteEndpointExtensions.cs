@@ -1,0 +1,105 @@
+
+using QuotesApi.DTOs;
+using QuotesApi.Models;
+using QuotesApi.Repositories;
+
+namespace QuotesApi.Extensions;
+
+public static class QuoteEndpointExtensions
+{
+    public static WebApplication MapQuoteEndpoints(
+        this WebApplication app)
+    {
+        var group = app.MapGroup("/api/quotes");
+
+        // GET: Retrieve quotes with pagination
+        group.MapGet("/", async (
+            int? page,
+            int? size,
+            IQuoteRepository repository,
+            CancellationToken cancellationToken) =>
+        {
+            var currentPage = page ?? 1;
+            var pageSize = size ?? 10;
+
+            if (currentPage < 1 || pageSize < 1 || pageSize > 100)
+            {
+                return Results.ValidationProblem(
+                    new Dictionary<string, string[]>
+                    {
+                        ["page/size"] = new[]
+                        {
+                            "Page must be at least 1 and size must be between 1 and 100."
+                        }
+                    });
+            }
+
+            var quotes = await repository.GetAllAsync(
+                currentPage,
+                pageSize,
+                cancellationToken);
+
+            return Results.Ok(quotes);
+        });
+
+        // POST: Create a quote
+        group.MapPost("/", async (
+            CreateQuoteRequest request, //middleware to check rules for context
+            IQuoteRepository repository,// interface for routes
+            CancellationToken cancellationToken) =>
+        {
+            // The domain model validates and builds the quote.
+            var result = Quote.Create(request.Author, request.Text);
+
+            if (!result.IsSuccess)
+            {
+                // Same 400 format as before: { errors: { Field: [message] } }
+                return Results.ValidationProblem(
+                    new Dictionary<string, string[]>
+                    {
+                        [result.Error.Field] = new[] { result.Error.Message }
+                    });
+            }
+
+            var createdQuote = await repository.AddAsync(
+                result.Quote,
+                cancellationToken);
+
+            return Results.Created(
+                $"/api/quotes/{createdQuote.Id}",
+                createdQuote);
+        });
+
+        // GET: Retrieve a quote by ID
+        group.MapGet("/{id:int}", async (
+            int id,
+            IQuoteRepository repository,
+            CancellationToken cancellationToken) =>
+        {
+            var quote = await repository.GetByIdAsync(
+                id,
+                cancellationToken);
+
+            return quote is null
+                ? Results.NotFound()
+                : Results.Ok(quote);
+        });
+
+        // DELETE: Delete a quote
+        group.MapDelete("/{id:int}", async (
+            int id,
+            IQuoteRepository repository,
+            CancellationToken cancellationToken) =>
+        {
+            var deleted = await repository.DeleteAsync(
+                id,
+                cancellationToken);
+
+            return deleted
+                ? Results.NoContent()
+                : Results.NotFound();
+        });
+
+        return app;
+    }
+}
