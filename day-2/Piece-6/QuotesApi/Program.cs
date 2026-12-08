@@ -61,7 +61,7 @@ using (var scope = app.Services.CreateScope())
         """);
 }
 
-app.UseAuthentication();
+app.UseAuthentication(); //both are inbuilt middleware extension methods
 app.UseAuthorization();
 
 // Register API endpoints
