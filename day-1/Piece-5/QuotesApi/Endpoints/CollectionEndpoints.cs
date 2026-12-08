@@ -84,10 +84,11 @@ public static class CollectionEndpoints
             }
             catch (InvalidOperationException ex)
             {
-                return Results.Conflict(new
-                {
-                    message = ex.Message
-                });
+                return Results.Problem(
+                    title: "Collection invariant violated",
+                    detail: ex.Message,
+                    statusCode: StatusCodes.Status400BadRequest
+                );
             }
         });
         // Remove a quote from a collection
