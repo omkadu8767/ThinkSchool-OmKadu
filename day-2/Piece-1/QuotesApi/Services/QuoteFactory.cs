@@ -4,11 +4,11 @@ namespace QuotesApi.Services;
 
 public class QuoteFactory : IQuoteFactory
 {
-    private readonly IClock _clock;
+    private readonly IClock _clock; //@Autowired
 
-    public QuoteFactory(IClock clock)
+    public QuoteFactory(IClock clock)// need clock obj
     {
-        _clock = clock;
+        _clock = clock; // constructor DI
     }
 
     public Quote Create(string author, string text)

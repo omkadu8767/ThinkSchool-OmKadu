@@ -24,7 +24,7 @@ dotnet test .\QuotesApi.Tests\QuotesApi.Tests.csproj
 ## Flow
 made a IClock Interface 
 -> implemented by SystemClock_ class 
--> made IQuotefactory interface which has creat method for Quote
+-> made IQuotefactory interface which has create method for Quote
 -> QuoteFactory implement the interface which returns Quote with author,text and time
 -> for testing made a fake clock which implement IClock interface
 -> lastly in QuoteFactory.cs of .Tests, we get the current fixed time and the quote creation time and we check if they are equal or not, if yes, test case pass else fail
