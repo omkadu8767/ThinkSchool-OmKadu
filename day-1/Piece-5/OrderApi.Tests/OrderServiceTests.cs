@@ -95,12 +95,27 @@ public sealed class OrderServiceTests
         Assert.Equal(80.99m, result.Response.Total);
     }
 
+    //copliot test for unknown code
+    [Fact]
+    public async Task CreateAsync_ReturnsZeroDiscountForUnknownCodeOnStandardCustomer()
+    {
+        var fixture = await CreateServiceAsync();
+        await using var connection = fixture.Connection;
+        await using var db = fixture.Db;
+
+        var result = await fixture.Service.CreateAsync(
+            Request(quantity: 1, discountCode: "NOT_A_REAL_CODE"),
+            CancellationToken.None);
+
+        Assert.NotNull(result.Response);
+        Assert.Equal(0m, result.Response.DiscountAmount);
+    }
+
     [Theory]
     [InlineData("Gold", null, 3)]      // Gold fallback
     [InlineData("Gold", "SAVE10", 10)] // code beats fallback
     [InlineData("Gold", "WELCOME5", 3)] // account older than 12 months -> fallback
     [InlineData("Standard", "VIP25", 0)] // VIP25 is Gold only
-    [InlineData("Standard", "bogus", 0)]
     public async Task CreateAsync_PreservesDiscountRules(string loyalty, string? code, decimal percent)
     {
         var fixture = await CreateServiceAsync(loyaltyLevel: loyalty);

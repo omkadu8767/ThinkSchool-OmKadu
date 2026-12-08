@@ -77,7 +77,7 @@ public sealed class OrderService(
         }
 
         var now = DateTimeOffset.UtcNow;
-        var discountCode = (request.DiscountCode ?? string.Empty).Trim().ToUpperInvariant();
+        var discountCode = (request.DiscountCode ?? string.Empty).Trim().ToUpperInvariant(); //spaced code handling
         var subTotal = request.UnitPrice * request.Quantity;
         var discountAmount = CalculateDiscount(customer, discountCode, subTotal, now);
         var taxableAmount = subTotal - discountAmount;
