@@ -95,12 +95,27 @@ public sealed class OrderServiceTests
         Assert.Equal(80.99m, result.Response.Total);
     }
 
+    //copliot test for unknown code
+    [Fact]
+    public async Task CreateAsync_ReturnsZeroDiscountForUnknownCodeOnStandardCustomer()
+    {
+        var fixture = await CreateServiceAsync();
+        await using var connection = fixture.Connection;
+        await using var db = fixture.Db;
+
+        var result = await fixture.Service.CreateAsync(
+            Request(quantity: 1, discountCode: "NOT_A_REAL_CODE"),
+            CancellationToken.None);
+
+        Assert.NotNull(result.Response);
+        Assert.Equal(0m, result.Response.DiscountAmount);
+    }
+
     [Theory]
     [InlineData("Gold", null, 3)]      // Gold fallback
     [InlineData("Gold", "SAVE10", 10)] // code beats fallback
     [InlineData("Gold", "WELCOME5", 3)] // account older than 12 months -> fallback
     [InlineData("Standard", "VIP25", 0)] // VIP25 is Gold only
-    [InlineData("Standard", "bogus", 0)]
     public async Task CreateAsync_PreservesDiscountRules(string loyalty, string? code, decimal percent)
     {
         var fixture = await CreateServiceAsync(loyaltyLevel: loyalty);
@@ -113,6 +128,24 @@ public sealed class OrderServiceTests
 
         Assert.NotNull(result.Response);
         Assert.Equal(percent, result.Response.DiscountAmount);
+    }
+
+    //copilot tests
+    // Test: discount code is case-insensitive and trimmed, so " save10 " still applies 10% off
+    // Use CreateServiceAsync(), quantity 1, unit price 100 (from Request helper), and expect DiscountAmount of 10
+    [Fact]
+    public async Task CreateAsync_AppliesSaveTenWhenCodeIsTrimmedAndCaseInsensitive()
+    {
+        var fixture = await CreateServiceAsync();
+        await using var connection = fixture.Connection;
+        await using var db = fixture.Db;
+
+        var result = await fixture.Service.CreateAsync(
+            Request(quantity: 1, discountCode: " save10 "),
+            CancellationToken.None);
+
+        Assert.NotNull(result.Response);
+        Assert.Equal(10m, result.Response.DiscountAmount);
     }
 
     private static CreateOrderRequest Request(
