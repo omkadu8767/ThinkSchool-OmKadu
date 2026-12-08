@@ -1,4 +1,5 @@
-﻿using FluentAssertions;
+﻿using System.Diagnostics;
+using FluentAssertions;
 using Tests.Domain.Domain.Collections;
 
 namespace Tests.Domain;
@@ -65,5 +66,34 @@ public class CollectionTests
         collection.RemoveItem(1);
 
         collection.Items.Should().BeEmpty();
+    }
+    [Fact]
+    public void DomainOperations_ShouldExecuteUnder50ms()
+    {
+        // Getting Started
+        var warmup = new Collection("Getting_Started", 1);
+        warmup.AddItem(1);
+        warmup.RemoveItem(1); // ops to avoid initial startup time
+
+        // Measure domain operations
+        var stopwatch = Stopwatch.StartNew();
+
+        var collection = new Collection("My Quotes", 1);
+
+        for (int i = 1; i <= 50; i++)
+            collection.AddItem(i);
+
+        collection.RemoveItem(50);
+
+        stopwatch.Stop();
+
+        collection.Items.Should().HaveCount(49);
+
+        var executionTime = stopwatch.Elapsed.TotalMilliseconds;
+
+        Console.WriteLine(
+            $"Domain execution time: {executionTime:F3} ms");
+
+        executionTime.Should().BeLessThan(50);
     }
 }
