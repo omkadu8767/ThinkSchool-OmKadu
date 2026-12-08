@@ -3,6 +3,7 @@ using OrderApi.Controllers;
 using OrderApi.Data;
 using OrderApi.Repositories;
 using OrderApi.Services;
+using OrderApi.Services.Discounts;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<OrderDbContext>(options =>
@@ -10,6 +11,11 @@ builder.Services.AddDbContext<OrderDbContext>(options =>
         builder.Configuration.GetConnectionString("Orders") ?? "Data Source=orders.db"));
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+// Order matters: the first applicable strategy wins, so the code-less Gold rule goes last.
+builder.Services.AddScoped<IDiscountStrategy, SaveTenDiscountStrategy>();
+builder.Services.AddScoped<IDiscountStrategy, VipDiscountStrategy>();
+builder.Services.AddScoped<IDiscountStrategy, WelcomeDiscountStrategy>();
+builder.Services.AddScoped<IDiscountStrategy, GoldMemberDiscountStrategy>();
 builder.Services.AddValidation();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();

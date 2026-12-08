@@ -1,20 +1,19 @@
 using OrderApi.DTOs;
 using OrderApi.Models;
 using OrderApi.Repositories;
+using OrderApi.Services.Discounts;
 
 namespace OrderApi.Services;
 
-public sealed class OrderService(IOrderRepository repository) : IOrderService
+public sealed class OrderService(
+    IOrderRepository repository,
+    IEnumerable<IDiscountStrategy> discountStrategies) : IOrderService
 {
     private const int MaximumOrderQuantity = 500;
     private const int RestrictedCustomerId = 3;
     private const decimal MaximumUnitPrice = 100_000m;
     private const decimal MinimumPriceMultiplier = 0.5m;
     private const decimal MaximumPriceMultiplier = 2m;
-    private const decimal SaveTenDiscount = 0.10m;
-    private const decimal VipDiscount = 0.25m;
-    private const decimal WelcomeDiscount = 0.05m;
-    private const decimal GoldMemberDiscount = 0.03m;
     private const decimal MaximumDiscount = 0.25m;
     private const decimal DefaultTaxRate = 0.0825m;
     private const decimal StandardShippingFee = 7.99m;
@@ -168,26 +167,19 @@ public sealed class OrderService(IOrderRepository repository) : IOrderService
         return null;
     }
 
-    private static decimal CalculateDiscount(
+    private decimal CalculateDiscount(
         Customer customer,
         string discountCode,
         decimal subTotal,
         DateTimeOffset now)
     {
-        var discountRate = discountCode switch
-        {
-            "SAVE10" => SaveTenDiscount,
-            "VIP25" when customer.LoyaltyLevel == "Gold" => VipDiscount,
-            "WELCOME5" when customer.CreatedAt > now.AddMonths(-12) => WelcomeDiscount,
-            _ => 0m
-        };
+        var context = new DiscountContext(customer, discountCode, subTotal, now);
+        var strategy = discountStrategies.FirstOrDefault(s => s.IsApplicable(context));
+        var discountAmount = strategy?.Calculate(context) ?? 0m;
 
-        var discountAmount = subTotal * discountRate;
         if (customer.LoyaltyLevel == "Gold")
         {
-            discountAmount = discountAmount == 0
-                ? subTotal * GoldMemberDiscount
-                : Math.Min(discountAmount, subTotal * MaximumDiscount);
+            discountAmount = Math.Min(discountAmount, subTotal * MaximumDiscount);
         }
 
         return Math.Clamp(discountAmount, 0m, subTotal);

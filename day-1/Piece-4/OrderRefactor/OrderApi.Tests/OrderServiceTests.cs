@@ -6,6 +6,7 @@ using OrderApi.DTOs;
 using OrderApi.Models;
 using OrderApi.Repositories;
 using OrderApi.Services;
+using OrderApi.Services.Discounts;
 using Xunit;
 
 namespace OrderApi.Tests;
@@ -94,6 +95,26 @@ public sealed class OrderServiceTests
         Assert.Equal(80.99m, result.Response.Total);
     }
 
+    [Theory]
+    [InlineData("Gold", null, 3)]      // Gold fallback
+    [InlineData("Gold", "SAVE10", 10)] // code beats fallback
+    [InlineData("Gold", "WELCOME5", 3)] // account older than 12 months -> fallback
+    [InlineData("Standard", "VIP25", 0)] // VIP25 is Gold only
+    [InlineData("Standard", "bogus", 0)]
+    public async Task CreateAsync_PreservesDiscountRules(string loyalty, string? code, decimal percent)
+    {
+        var fixture = await CreateServiceAsync(loyaltyLevel: loyalty);
+        await using var connection = fixture.Connection;
+        await using var db = fixture.Db;
+
+        var result = await fixture.Service.CreateAsync(
+            Request(quantity: 1, discountCode: code),
+            CancellationToken.None);
+
+        Assert.NotNull(result.Response);
+        Assert.Equal(percent, result.Response.DiscountAmount);
+    }
+
     private static CreateOrderRequest Request(
         int customerId = 1,
         int productId = 1,
@@ -140,6 +161,13 @@ public sealed class OrderServiceTests
         await db.SaveChangesAsync();
 
         var repository = new OrderRepository(db, NullLogger<OrderRepository>.Instance);
-        return (new OrderService(repository), db, connection);
+        IDiscountStrategy[] strategies =
+        [
+            new SaveTenDiscountStrategy(),
+            new VipDiscountStrategy(),
+            new WelcomeDiscountStrategy(),
+            new GoldMemberDiscountStrategy()
+        ];
+        return (new OrderService(repository, strategies), db, connection);
     }
 }
