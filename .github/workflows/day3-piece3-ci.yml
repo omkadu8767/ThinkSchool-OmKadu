@@ -1,0 +1,55 @@
+name: Day-3 Piece-3 CI
+
+# Runs ONLY when something inside day-3/Piece-3 (or this file) changes.
+# Pushes that touch day-1, day-2, Piece-1, Piece-2 or the README do not start it at all.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "day-3/Piece-3/**"
+      - ".github/workflows/day3-piece3-ci.yml"
+  pull_request:
+    paths:
+      - "day-3/Piece-3/**"
+      - ".github/workflows/day3-piece3-ci.yml"
+
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the older, still-running check.
+concurrency:
+  group: day3-piece3-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  piece3-integration-tests:
+    name: Piece-3 integration tests
+    runs-on: ubuntu-latest
+
+    # Every `run:` step below executes inside this folder, so nothing outside Piece-3 is built.
+    defaults:
+      run:
+        working-directory: day-3/Piece-3
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # No secrets needed: the tests generate their own signing key and use a temp SQLite file.
+      - name: Test
+        run: >
+          dotnet test QuotesApi.Tests/QuotesApi.Tests.csproj
+          --configuration Release
+          --logger "console;verbosity=normal"
+          --logger "trx;LogFileName=results.trx"
+          --results-directory test-results
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: piece3-test-results
+          path: day-3/Piece-3/test-results/*.trx
