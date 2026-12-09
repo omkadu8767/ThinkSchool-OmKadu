@@ -1,1 +1,18 @@
-"# ThinkSchool-OmKadu" 
+# ThinkSchool-OmKadu
+
+## CI status
+
+Each badge belongs to one piece and turns green only when that piece's integration tests pass.
+Pieces without a badge have no CI yet.
+
+| Day | Piece | CI |
+|-----|-------|----|
+| day-3 | piece-3 | [![Day-3 Piece-3 CI](https://github.com/omkadu8767/ThinkSchool-OmKadu/actions/workflows/day3-piece3-ci.yml/badge.svg?branch=main)](https://github.com/omkadu8767/ThinkSchool-OmKadu/actions/workflows/day3-piece3-ci.yml) |
+
+<!--
+Adding CI for another piece (example: day-3 piece-4):
+1. Copy .github/workflows/day3-piece3-ci.yml to .github/workflows/day3-piece4-ci.yml
+2. In the copy, replace every "Piece-3"/"piece3"/"piece-3" with the new piece
+   (name, paths, working-directory, concurrency group, artifact name).
+3. Add a row to the table above, using the new file name in both badge URLs.
+-->
