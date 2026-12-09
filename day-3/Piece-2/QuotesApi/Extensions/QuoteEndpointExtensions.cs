@@ -128,7 +128,11 @@ public static class QuoteEndpointExtensions
                 Policies.CanDeleteQuote);
             if (!authorization.Succeeded)
             {
-                return Results.Forbid();
+                // The endpoint-level (resource-based) check produces its own 403 body.
+                return Results.Problem(
+                    statusCode: StatusCodes.Status403Forbidden,
+                    title: "Forbidden",
+                    detail: "Only the quote's owner or an admin can delete it.");
             }
 
             var deleted = await repository.DeleteAsync(

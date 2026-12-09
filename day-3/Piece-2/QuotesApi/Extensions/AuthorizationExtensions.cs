@@ -25,6 +25,9 @@ public static class AuthorizationExtensions
 
         // Stateless -> singleton. Use scoped if the handler ever injects a DbContext.
         services.AddSingleton<IAuthorizationHandler, QuoteOwnerOrAdminHandler>();
+
+        // Readable JSON body on 403 for route-level policies (can-write-quotes).
+        services.AddSingleton<IAuthorizationMiddlewareResultHandler, ForbiddenResultHandler>();
         return services;
     }
 }
