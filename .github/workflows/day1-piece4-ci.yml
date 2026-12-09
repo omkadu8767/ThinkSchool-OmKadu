@@ -1,0 +1,53 @@
+name: Day-1 Piece-4 CI
+
+# Runs ONLY when something inside day-1/Piece-4 (or this file) changes.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "day-1/Piece-4/**"
+      - ".github/workflows/day1-piece4-ci.yml"
+  pull_request:
+    paths:
+      - "day-1/Piece-4/**"
+      - ".github/workflows/day1-piece4-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: day1-piece4-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  piece4-tests:
+    name: Piece-4 OrderApi tests
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: day-1/Piece-4/OrderRefactor
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # Unit tests (service rules) + WebApplicationFactory integration tests.
+      # No secrets or pre-existing database needed: SQLite file is created at startup.
+      - name: Test
+        run: >
+          dotnet test OrderApi.Tests/OrderApi.Tests.csproj
+          --configuration Release
+          --logger "console;verbosity=normal"
+          --logger "trx;LogFileName=results.trx"
+          --results-directory test-results
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: day1-piece4-test-results
+          path: day-1/Piece-4/OrderRefactor/test-results/*.trx
